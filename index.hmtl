@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Inukafedha</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2c3e50;
+            --secondary: #e74c3c;
+            --accent: #3498db;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --sidebar-width: 250px;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Admin Login */
+        .admin-login {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .login-container {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-container h2 {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--primary);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--primary);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+
+        .form-group input:focus {
+            border-color: var(--accent);
+            outline: none;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--primary);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            overflow-y: auto;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-header span {
+            color: var(--secondary);
+        }
+
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+
+        .menu-item {
+            padding: 0.8rem 1.5rem;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+
+        .menu-item:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .menu-item.active {
+            background: rgba(255,255,255,0.1);
+            border-left-color: var(--accent);
+        }
+
+        .menu-item i {
+            margin-right: 0.8rem;
+            font-size: 1.2rem;
+        }
+
+        .menu-text {
+            flex: 1;
+        }
+
+        .menu-badge {
+            background: var(--secondary);
+            color: white;
+            border-radius: 20px;
+            padding: 0.2rem 0.6rem;
+            font-size: 0.8rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .header h1 {
+            color: var(--primary);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Dashboard Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.pending {
+            background: rgba(243, 156, 18, 0.2);
+            color: var(--warning);
+        }
+
+        .stat-icon.approved {
+            background: rgba(39, 174, 96, 0.2);
+            color: var(--success);
+        }
+
+        .stat-icon.rejected {
+            background: rgba(231, 76, 60, 0.2);
+            color: var(--danger);
+        }
+
+        .stat-icon.total {
+            background: rgba(52, 152, 219, 0.2);
+            color: var(--accent);
+        }
+
+        .stat-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .stat-info p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Tables */
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .table-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-header h3 {
+            color: var(--primary);
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: rgba(243, 156, 18, 0.2);
+            color: var(--warning);
+        }
+
+        .status-approved {
+            background: rgba(39, 174, 96, 0.2);
+            color: var(--success);
+        }
+
+        .status-rejected {
+            background: rgba(231, 76, 60, 0.2);
+            color: var(--danger);
+        }
+
+        .status-payment {
+            background: rgba(155, 89, 182, 0.2);
+            color: #9b59b6;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #219653;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #e67e22;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            color: var(--primary);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .loan-details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .detail-group {
+            margin-bottom: 1rem;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.3rem;
+            display: block;
+        }
+
+        .detail-value {
+            padding: 0.5rem;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        /* Charts Section */
+        .charts-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            padding: 1.5rem;
+        }
+
+        .chart-header {
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+        }
+
+        .chart-placeholder {
+            height: 300px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+        }
+
+        /* Recent Activity */
+        .activity-list {
+            list-style: none;
+        }
+
+        .activity-item {
+            padding: 1rem 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .activity-icon.loan {
+            background: var(--accent);
+        }
+
+        .activity-icon.user {
+            background: var(--success);
+        }
+
+        .activity-icon.payment {
+            background: var(--warning);
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-content p {
+            margin-bottom: 0.2rem;
+        }
+
+        .activity-time {
+            color: #666;
+            font-size: 0.8rem;
+        }
+
+        /* Search and Filters */
+        .search-filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.8rem 1rem 0.8rem 2.5rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.8rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+        }
+
+        .filter-select {
+            padding: 0.8rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background: white;
+            min-width: 150px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 70px;
+                overflow: visible;
+            }
+
+            .menu-text, .sidebar-header h2, .menu-badge {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 70px;
+            }
+
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 0;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .sidebar.active {
+                width: 250px;
+            }
+
+            .menu-toggle {
+                display: block;
+                background: none;
+                border: none;
+                font-size: 1.5rem;
+                cursor: pointer;
+                color: var(--primary);
+            }
+
+            .loan-details-grid {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+
+        /* Toggle button for mobile */
+        .menu-toggle {
+            display: none;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 2rem;
+            border-radius: 5px;
+            color: white;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .notification-success {
+            background: var(--success);
+        }
+
+        .notification-error {
+            background: var(--danger);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        /* Hidden elements */
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Admin Login Section -->
+    <div id="admin-login" class="admin-login">
+        <div class="login-container">
+            <h2>Admin Login</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="admin-username">Username</label>
+                    <input type="text" id="admin-username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="admin-password">Password</label>
+                    <input type="password" id="admin-password" name="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Login</button>
+            </form>
+            <p style="text-align: center; margin-top: 1.5rem;">
+                <a href="index.html" style="color: var(--accent);">Back to Main Site</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard (Initially Hidden) -->
+    <div id="admin-dashboard" class="hidden">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>Inuka<span>fedha</span></h2>
+                <p>Admin Dashboard</p>
+            </div>
+            <div class="sidebar-menu">
+                <div class="menu-item active" data-section="dashboard">
+                    <i>📊</i>
+                    <div class="menu-text">Dashboard</div>
+                </div>
+                <div class="menu-item" data-section="loans">
+                    <i>💰</i>
+                    <div class="menu-text">Loan Applications</div>
+                    <div class="menu-badge" id="pending-loans-count">0</div>
+                </div>
+                <div class="menu-item" data-section="users">
+                    <i>👥</i>
+                    <div class="menu-text">Users</div>
+                </div>
+                <div class="menu-item" data-section="payments">
+                    <i>💳</i>
+                    <div class="menu-text">Payments</div>
+                </div>
+                <div class="menu-item" data-section="settings">
+                    <i>⚙️</i>
+                    <div class="menu-text">Settings</div>
+                </div>
+                <div class="menu-item" onclick="logout()">
+                    <i>🚪</i>
+                    <div class="menu-text">Logout</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <button class="menu-toggle" id="menuToggle">☰</button>
+                <h1 id="page-title">Admin Dashboard</h1>
+                <div class="user-info">
+                    <div class="user-avatar">A</div>
+                    <div>
+                        <div>Admin User</div>
+                        <small>Administrator</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Section -->
+            <div class="page-section active" id="dashboard-section">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon pending">
+                            <i>⏳</i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="pending-loans">0</h3>
+                            <p>Pending Loans</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon approved">
+                            <i>✅</i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="approved-loans">0</h3>
+                            <p>Approved Loans</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon rejected">
+                            <i>❌</i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="rejected-loans">0</h3>
+                            <p>Rejected Loans</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon total">
+                            <i>💰</i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="total-loans">0</h3>
+                            <p>Total Loans</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-section">
+                    <div class="chart-container">
+                        <h3 class="chart-header">Loan Applications Overview</h3>
+                        <div class="chart-placeholder">
+                            Loan Application Chart (Would integrate with Chart.js)
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-header">Recent Activity</h3>
+                        <ul class="activity-list" id="recent-activity">
+                            <!-- Recent activities will be populated here -->
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3>Recent Loan Applications</h3>
+                        <div class="table-actions">
+                            <button class="btn btn-primary" onclick="showSection('loans')">View All</button>
+                        </div>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Applicant</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-loans-table">
+                            <!-- Recent loans will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Loans Section -->
+            <div class="page-section" id="loans-section">
+                <div class="search-filters">
+                    <div class="search-box">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="loan-search" placeholder="Search loans...">
+                    </div>
+                    <select class="filter-select" id="loan-status-filter">
+                        <option value="">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="approved">Approved</option>
+                        <option value="rejected">Rejected</option>
+                        <option value="payment">Payment</option>
+                    </select>
+                    <select class="filter-select" id="loan-date-filter">
+                        <option value="">All Time</option>
+                        <option value="today">Today</option>
+                        <option value="week">This Week</option>
+                        <option value="month">This Month</option>
+                    </select>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3>All Loan Applications</h3>
+                        <div class="table-actions">
+                            <button class="btn btn-primary" onclick="exportLoans()">Export</button>
+                        </div>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Applicant</th>
+                                <th>Amount</th>
+                                <th>Purpose</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="all-loans-table">
+                            <!-- All loans will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Users Section -->
+            <div class="page-section" id="users-section">
+                <div class="search-filters">
+                    <div class="search-box">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="user-search" placeholder="Search users...">
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3>Registered Users</h3>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Registration Date</th>
+                                <th>Loans</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table">
+                            <!-- Users will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Payments Section -->
+            <div class="page-section" id="payments-section">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon total">
+                            <i>💰</i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="total-payments">0</h3>
+                            <p>Total Payments</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon approved">
+                            <i>✅</i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="verified-payments">0</h3>
+                            <p>Verified Payments</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon pending">
+                            <i>⏳</i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="pending-payments">0</h3>
+                            <p>Pending Verification</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3>Payment History</h3>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Loan ID</th>
+                                <th>Applicant</th>
+                                <th>Amount Paid</th>
+                                <th>Payment Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="payments-table">
+                            <!-- Payments will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div class="page-section" id="settings-section">
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3>System Settings</h3>
+                    </div>
+                    <div style="padding: 1.5rem;">
+                        <div class="detail-group">
+                            <label class="detail-label">Trusteeship Fee Range</label>
+                            <div style="display: flex; gap: 1rem; align-items: center;">
+                                <input type="number" id="min-fee" class="detail-value" style="width: 100px;" value="190">
+                                <span>to</span>
+                                <input type="number" id="max-fee" class="detail-value" style="width: 100px;" value="290">
+                                <button class="btn btn-primary" onclick="updateFeeRange()">Update</button>
+                            </div>
+                        </div>
+
+                        <div class="detail-group">
+                            <label class="detail-label">Loan Limits</label>
+                            <div style="display: flex; gap: 1rem; align-items: center;">
+                                <span>Min:</span>
+                                <input type="number" id="min-loan" class="detail-value" style="width: 100px;" value="1000">
+                                <span>Max:</span>
+                                <input type="number" id="max-loan" class="detail-value" style="width: 100px;" value="1000000">
+                                <button class="btn btn-primary" onclick="updateLoanLimits()">Update</button>
+                            </div>
+                        </div>
+
+                        <div class="detail-group">
+                            <label class="detail-label">System Notifications</label>
+                            <div>
+                                <label style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                                    <input type="checkbox" id="email-notifications" checked>
+                                    <span>Email Notifications</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="checkbox" id="sms-notifications">
+                                    <span>SMS Notifications</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="detail-group">
+                            <button class="btn btn-primary" onclick="saveSettings()">Save All Settings</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loan Details Modal -->
+    <div class="modal" id="loan-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Loan Application Details</h3>
+                <button class="close-modal" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="loan-details-grid">
+                    <div class="detail-group">
+                        <div class="detail-label">Application ID</div>
+                        <div class="detail-value" id="modal-loan-id">-</div>
+                    </div>
+                    <div class="detail-group">
+                        <div class="detail-label">Applicant Name</div>
+                        <div class="detail-value" id="modal-applicant">-</div>
+                    </div>
+                    <div class="detail-group">
+                        <div class="detail-label">Email</div>
+                        <div class="detail-value" id="modal-email">-</div>
+                    </div>
+                    <div class="detail-group">
+                        <div class="detail-label">Phone</div>
+                        <div class="detail-value" id="modal-phone">-</div>
+                    </div>
+                    <div class="detail-group">
+                        <div class="detail-label">Loan Amount</div>
+                        <div class="detail-value" id="modal-amount">-</div>
+                    </div>
+                    <div class="detail-group">
+                        <div class="detail-label">Purpose</div>
+                        <div class="detail-value" id="modal-purpose">-</div>
+                    </div>
+                    <div class="detail-group">
+                        <div class="detail-label">ID Number</div>
+                        <div class="detail-value" id="modal-id">-</div>
+                    </div>
+                    <div class="detail-group">
+                        <div class="detail-label">M-Pesa Number</div>
+                        <div class="detail-value" id="modal-mpesa">-</div>
+                    </div>
+                    <div class="detail-group">
+                        <div class="detail-label">County</div>
+                        <div class="detail-value" id="modal-county">-</div>
+                    </div>
+                    <div class="detail-group">
+                        <div class="detail-label">Employment Status</div>
+                        <div class="detail-value" id="modal-employment">-</div>
+                    </div>
+                    <div class="detail-group">
+                        <div class="detail-label">Profession/Income Source</div>
+                        <div class="detail-value" id="modal-profession">-</div>
+                    </div>
+                    <div class="detail-group">
+                        <div class="detail-label">Application Date</div>
+                        <div class="detail-value" id="modal-date">-</div>
+                    </div>
+                    <div class="detail-group">
+                        <div class="detail-label">Status</div>
+                        <div class="detail-value" id="modal-status">-</div>
+                    </div>
+                    <div class="detail-group">
+                        <div class="detail-label">Trusteeship Fee</div>
+                        <div class="detail-value" id="modal-fee">-</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-success" id="approve-btn" onclick="approveLoan()">Approve</button>
+                <button class="btn btn-danger" id="reject-btn" onclick="rejectLoan()">Reject</button>
+                <button class="btn btn-primary" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notification-container"></div>
+
+    <script>
+        // Data storage
+        let loans = [];
+        let users = [];
+        let payments = [];
+        let currentLoanId = null;
+        let isAdminLoggedIn = false;
+
+        // Check if user is already logged in
+        function checkAdminLogin() {
+            const adminSession = localStorage.getItem('adminSession');
+            if (adminSession === 'loggedIn') {
+                isAdminLoggedIn = true;
+                document.getElementById('admin-login').classList.add('hidden');
+                document.getElementById('admin-dashboard').classList.remove('hidden');
+                initAdminDashboard();
+            }
+        }
+
+        // Admin login handler
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('admin-username').value;
+            const password = document.getElementById('admin-password').value;
+            
+            // Simple admin authentication (in real app, this would be server-side)
+            if (username === 'admin' && password === 'admin123') {
+                isAdminLoggedIn = true;
+                localStorage.setItem('adminSession', 'loggedIn');
+                document.getElementById('admin-login').classList.add('hidden');
+                document.getElementById('admin-dashboard').classList.remove('hidden');
+                initAdminDashboard();
+                showNotification('Admin login successful!', 'success');
+            } else {
+                showNotification('Invalid admin credentials!', 'error');
+            }
+        });
+
+        // Initialize the admin dashboard
+        function initAdminDashboard() {
+            loadData();
+            updateDashboardStats();
+            loadRecentLoans();
+            loadAllLoans();
+            loadUsers();
+            loadPayments();
+            loadRecentActivity();
+            
+            // Set up event listeners
+            setupEventListeners();
+        }
+
+        // Load data from localStorage
+        function loadData() {
+            // Load loans from localStorage
+            const storedLoans = localStorage.getItem('userLoans');
+            if (storedLoans) {
+                loans = JSON.parse(storedLoans);
+            }
+            
+            // Load users from localStorage
+            const storedUsers = localStorage.getItem('users');
+            if (storedUsers) {
+                users = JSON.parse(storedUsers);
+            }
+            
+            // Load payments from localStorage or initialize empty
+            const storedPayments = localStorage.getItem('adminPayments');
+            if (storedPayments) {
+                payments = JSON.parse(storedPayments);
+            } else {
+                // Initialize payments from loans with payment status
+                payments = loans
+                    .filter(loan => loan.status === 'payment' || loan.status === 'approved')
+                    .map(loan => {
+                        const user = users.find(u => u.email === loan.userEmail) || { fullName: 'Unknown User' };
+                        return {
+                            loanId: loan.id,
+                            applicant: user.fullName,
+                            amount: loan.fee,
+                            date: loan.date,
+                            status: loan.status === 'approved' ? 'verified' : 'pending'
+                        };
+                    });
+                localStorage.setItem('adminPayments', JSON.stringify(payments));
+            }
+        }
+
+        // Update dashboard statistics
+        function updateDashboardStats() {
+            const pendingLoans = loans.filter(loan => loan.status === 'pending').length;
+            const approvedLoans = loans.filter(loan => loan.status === 'approved').length;
+            const rejectedLoans = loans.filter(loan => loan.status === 'rejected').length;
+            const totalLoans = loans.length;
+
+            document.getElementById('pending-loans').textContent = pendingLoans;
+            document.getElementById('approved-loans').textContent = approvedLoans;
+            document.getElementById('rejected-loans').textContent = rejectedLoans;
+            document.getElementById('total-loans').textContent = totalLoans;
+            document.getElementById('pending-loans-count').textContent = pendingLoans;
+
+            // Payment stats
+            const totalPayments = payments.length;
+            const verifiedPayments = payments.filter(p => p.status === 'verified').length;
+            const pendingPayments = payments.filter(p => p.status === 'pending').length;
+
+            document.getElementById('total-payments').textContent = totalPayments;
+            document.getElementById('verified-payments').textContent = verifiedPayments;
+            document.getElementById('pending-payments').textContent = pendingPayments;
+        }
+
+        // Load recent loans for dashboard
+        function loadRecentLoans() {
+            const recentLoans = loans.slice(0, 5); // Get first 5 loans
+            const tableBody = document.getElementById('recent-loans-table');
+            
+            if (recentLoans.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <i>📝</i>
+                            <p>No loan applications found</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tableBody.innerHTML = '';
+            
+            recentLoans.forEach(loan => {
+                const user = users.find(u => u.email === loan.userEmail) || { fullName: 'Unknown User' };
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>#${loan.id}</td>
+                    <td>${user.fullName}</td>
+                    <td>Ksh ${loan.amount.toLocaleString()}</td>
+                    <td>${loan.date}</td>
+                    <td><span class="status status-${loan.status}">${loan.status.charAt(0).toUpperCase() + loan.status.slice(1)}</span></td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="viewLoanDetails(${loan.id})">View</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Load all loans for loans section
+        function loadAllLoans() {
+            const tableBody = document.getElementById('all-loans-table');
+            
+            if (loans.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            <i>📝</i>
+                            <p>No loan applications found</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tableBody.innerHTML = '';
+            
+            loans.forEach(loan => {
+                const user = users.find(u => u.email === loan.userEmail) || { fullName: 'Unknown User' };
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>#${loan.id}</td>
+                    <td>${user.fullName}</td>
+                    <td>Ksh ${loan.amount.toLocaleString()}</td>
+                    <td>${loan.purpose}</td>
+                    <td>${loan.date}</td>
+                    <td><span class="status status-${loan.status}">${loan.status.charAt(0).toUpperCase() + loan.status.slice(1)}</span></td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="viewLoanDetails(${loan.id})">View</button>
+                        ${loan.status === 'pending' ? 
+                            `<button class="btn btn-success btn-sm" onclick="approveLoan(${loan.id})">Approve</button>
+                             <button class="btn btn-danger btn-sm" onclick="rejectLoan(${loan.id})">Reject</button>` : 
+                            ''}
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Load users for users section
+        function loadUsers() {
+            const tableBody = document.getElementById('users-table');
+            
+            if (users.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <i>👥</i>
+                            <p>No registered users found</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tableBody.innerHTML = '';
+            
+            users.forEach(user => {
+                const userLoansCount = loans.filter(loan => loan.userEmail === user.email).length;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${user.fullName}</td>
+                    <td>${user.email}</td>
+                    <td>${user.phone}</td>
+                    <td>${user.registrationDate || 'Unknown'}</td>
+                    <td>${userLoansCount}</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="viewUserDetails('${user.email}')">View</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Load payments for payments section
+        function loadPayments() {
+            const tableBody = document.getElementById('payments-table');
+            
+            if (payments.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <i>💳</i>
+                            <p>No payment records found</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tableBody.innerHTML = '';
+            
+            payments.forEach(payment => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>#${payment.loanId}</td>
+                    <td>${payment.applicant}</td>
+                    <td>Ksh ${payment.amount}</td>
+                    <td>${payment.date}</td>
+                    <td><span class="status status-${payment.status === 'verified' ? 'approved' : 'pending'}">${payment.status.charAt(0).toUpperCase() + payment.status.slice(1)}</span></td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="viewPaymentDetails(${payment.loanId})">View</button>
+                        ${payment.status === 'pending' ? 
+                            `<button class="btn btn-success btn-sm" onclick="verifyPayment(${payment.loanId})">Verify</button>` : 
+                            ''}
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Load recent activity for dashboard
+        function loadRecentActivity() {
+            const activityList = document.getElementById('recent-activity');
+            
+            // Generate activities from loans and payments
+            const activities = [];
+            
+            // Add loan activities
+            loans.slice(0, 3).forEach(loan => {
+                const user = users.find(u => u.email === loan.userEmail) || { fullName: 'Unknown User' };
+                activities.push({
+                    type: 'loan',
+                    content: `New loan application #${loan.id} from ${user.fullName}`,
+                    time: 'Recently'
+                });
+            });
+            
+            // Add payment activities
+            payments.slice(0, 2).forEach(payment => {
+                activities.push({
+                    type: 'payment',
+                    content: `Payment of Ksh ${payment.amount} for loan #${payment.loanId}`,
+                    time: 'Recently'
+                });
+            });
+            
+            if (activities.length === 0) {
+                activityList.innerHTML = `
+                    <div class="empty-state">
+                        <i>📊</i>
+                        <p>No recent activity</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            activityList.innerHTML = '';
+            
+            activities.forEach(activity => {
+                const item = document.createElement('li');
+                item.className = 'activity-item';
+                item.innerHTML = `
+                    <div class="activity-icon ${activity.type}">
+                        ${activity.type === 'loan' ? '💰' : activity.type === 'user' ? '👥' : '💳'}
+                    </div>
+                    <div class="activity-content">
+                        <p>${activity.content}</p>
+                        <div class="activity-time">${activity.time}</div>
+                    </div>
+                `;
+                activityList.appendChild(item);
+            });
+        }
+
+        // View loan details in modal
+        function viewLoanDetails(loanId) {
+            const loan = loans.find(l => l.id === loanId);
+            if (!loan) return;
+            
+            const user = users.find(u => u.email === loan.userEmail) || { 
+                fullName: 'Unknown User', 
+                email: 'Unknown', 
+                phone: 'Unknown' 
+            };
+            
+            // Populate modal with loan details
+            document.getElementById('modal-loan-id').textContent = loan.id;
+            document.getElementById('modal-applicant').textContent = user.fullName;
+            document.getElementById('modal-email').textContent = user.email;
+            document.getElementById('modal-phone').textContent = user.phone;
+            document.getElementById('modal-amount').textContent = `Ksh ${loan.amount.toLocaleString()}`;
+            document.getElementById('modal-purpose').textContent = loan.purpose;
+            document.getElementById('modal-id').textContent = loan.idNumber;
+            document.getElementById('modal-mpesa').textContent = loan.mpesaNumber;
+            document.getElementById('modal-county').textContent = loan.county;
+            document.getElementById('modal-employment').textContent = loan.employment === 'employed' ? 'Employed' : 'Not Employed';
+            document.getElementById('modal-profession').textContent = loan.profession || loan.incomeSource || 'Not specified';
+            document.getElementById('modal-date').textContent = loan.date;
+            document.getElementById('modal-status').textContent = loan.status.charAt(0).toUpperCase() + loan.status.slice(1);
+            document.getElementById('modal-fee').textContent = `Ksh ${loan.fee}`;
+            
+            // Show/hide action buttons based on status
+            const approveBtn = document.getElementById('approve-btn');
+            const rejectBtn = document.getElementById('reject-btn');
+            
+            if (loan.status === 'pending') {
+                approveBtn.style.display = 'inline-block';
+                rejectBtn.style.display = 'inline-block';
+            } else {
+                approveBtn.style.display = 'none';
+                rejectBtn.style.display = 'none';
+            }
+            
+            currentLoanId = loanId;
+            document.getElementById('loan-modal').classList.add('active');
+        }
+
+        // Approve a loan
+        function approveLoan(loanId) {
+            if (!loanId && currentLoanId) {
+                loanId = currentLoanId;
+            }
+            
+            const loanIndex = loans.findIndex(l => l.id === loanId);
+            if (loanIndex !== -1) {
+                loans[loanIndex].status = 'approved';
+                
+                // Update payment status
+                const paymentIndex = payments.findIndex(p => p.loanId === loanId);
+                if (paymentIndex !== -1) {
+                    payments[paymentIndex].status = 'verified';
+                }
+                
+                // Update in localStorage
+                localStorage.setItem('userLoans', JSON.stringify(loans));
+                localStorage.setItem('adminPayments', JSON.stringify(payments));
+                
+                updateDashboardStats();
+                loadRecentLoans();
+                loadAllLoans();
+                loadPayments();
+                closeModal();
+                showNotification('Loan approved successfully!', 'success');
+            }
+        }
+
+        // Reject a loan
+        function rejectLoan(loanId) {
+            if (!loanId && currentLoanId) {
+                loanId = currentLoanId;
+            }
+            
+            const loanIndex = loans.findIndex(l => l.id === loanId);
+            if (loanIndex !== -1) {
+                loans[loanIndex].status = 'rejected';
+                
+                // Update in localStorage
+                localStorage.setItem('userLoans', JSON.stringify(loans));
+                
+                updateDashboardStats();
+                loadRecentLoans();
+                loadAllLoans();
+                closeModal();
+                showNotification('Loan rejected successfully!', 'success');
+            }
+        }
+
+        // Verify a payment
+        function verifyPayment(loanId) {
+            const paymentIndex = payments.findIndex(p => p.loanId === loanId);
+            if (paymentIndex !== -1) {
+                payments[paymentIndex].status = 'verified';
+                
+                // Update in localStorage
+                localStorage.setItem('adminPayments', JSON.stringify(payments));
+                
+                updateDashboardStats();
+                loadPayments();
+                showNotification('Payment verified successfully!', 'success');
+            }
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('loan-modal').classList.remove('active');
+            currentLoanId = null;
+        }
+
+        // Show section
+        function showSection(section) {
+            // Hide all sections
+            document.querySelectorAll('.page-section').forEach(sec => {
+                sec.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(`${section}-section`).classList.add('active');
+            
+            // Update active menu item
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            document.querySelector(`.menu-item[data-section="${section}"]`).classList.add('active');
+            
+            // Update page title
+            const titles = {
+                dashboard: 'Admin Dashboard',
+                loans: 'Loan Applications',
+                users: 'User Management',
+                payments: 'Payment History',
+                settings: 'System Settings'
+            };
+            
+            document.getElementById('page-title').textContent = titles[section] || 'Admin Dashboard';
+        }
+
+        // Export loans data
+        function exportLoans() {
+            // In a real app, this would generate a CSV or Excel file
+            showNotification('Loan data exported successfully!', 'success');
+        }
+
+        // Update fee range
+        function updateFeeRange() {
+            const minFee = document.getElementById('min-fee').value;
+            const maxFee = document.getElementById('max-fee').value;
+            
+            // In a real app, this would save to backend
+            showNotification('Fee range updated successfully!', 'success');
+        }
+
+        // Update loan limits
+        function updateLoanLimits() {
+            const minLoan = document.getElementById('min-loan').value;
+            const maxLoan = document.getElementById('max-loan').value;
+            
+            // In a real app, this would save to backend
+            showNotification('Loan limits updated successfully!', 'success');
+        }
+
+        // Save all settings
+        function saveSettings() {
+            // In a real app, this would save all settings to backend
+            showNotification('All settings saved successfully!', 'success');
+        }
+
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.textContent = message;
+            
+            document.getElementById('notification-container').appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+
+        // Logout function
+        function logout() {
+            localStorage.removeItem('adminSession');
+            isAdminLoggedIn = false;
+            showNotification('Logged out successfully', 'success');
+            // Redirect to login page
+            setTimeout(() => {
+                document.getElementById('admin-dashboard').classList.add('hidden');
+                document.getElementById('admin-login').classList.remove('hidden');
+                document.getElementById('loginForm').reset();
+            }, 1000);
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            // Menu item clicks
+            document.querySelectorAll('.menu-item[data-section]').forEach(item => {
+                item.addEventListener('click', function() {
+                    showSection(this.getAttribute('data-section'));
+                });
+            });
+            
+            // Mobile menu toggle
+            document.getElementById('menuToggle').addEventListener('click', function() {
+                document.getElementById('sidebar').classList.toggle('active');
+            });
+            
+            // Search functionality for loans
+            document.getElementById('loan-search').addEventListener('input', function() {
+                filterLoans();
+            });
+            
+            // Filter functionality for loans
+            document.getElementById('loan-status-filter').addEventListener('change', function() {
+                filterLoans();
+            });
+            
+            document.getElementById('loan-date-filter').addEventListener('change', function() {
+                filterLoans();
+            });
+            
+            // Search functionality for users
+            document.getElementById('user-search').addEventListener('input', function() {
+                filterUsers();
+            });
+        }
+
+        // Filter loans based on search and filters
+        function filterLoans() {
+            const searchTerm = document.getElementById('loan-search').value.toLowerCase();
+            const statusFilter = document.getElementById('loan-status-filter').value;
+            const dateFilter = document.getElementById('loan-date-filter').value;
+            
+            const tableBody = document.getElementById('all-loans-table');
+            
+            const filteredLoans = loans.filter(loan => {
+                const user = users.find(u => u.email === loan.userEmail) || { fullName: 'Unknown User' };
+                
+                // Search filter
+                const matchesSearch = user.fullName.toLowerCase().includes(searchTerm) || 
+                                     loan.purpose.toLowerCase().includes(searchTerm) ||
+                                     loan.id.toString().includes(searchTerm);
+                
+                // Status filter
+                const matchesStatus = !statusFilter || loan.status === statusFilter;
+                
+                // Date filter (simplified for demo)
+                let matchesDate = true;
+                if (dateFilter) {
+                    const today = new Date();
+                    const loanDate = new Date(loan.date);
+                    
+                    if (dateFilter === 'today') {
+                        matchesDate = loanDate.toDateString() === today.toDateString();
+                    } else if (dateFilter === 'week') {
+                        const weekAgo = new Date(today);
+                        weekAgo.setDate(today.getDate() - 7);
+                        matchesDate = loanDate >= weekAgo;
+                    } else if (dateFilter === 'month') {
+                        const monthAgo = new Date(today);
+                        monthAgo.setMonth(today.getMonth() - 1);
+                        matchesDate = loanDate >= monthAgo;
+                    }
+                }
+                
+                return matchesSearch && matchesStatus && matchesDate;
+            });
+            
+            if (filteredLoans.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            <i>🔍</i>
+                            <p>No loans match your search criteria</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            // Populate table with filtered loans
+            tableBody.innerHTML = '';
+            
+            filteredLoans.forEach(loan => {
+                const user = users.find(u => u.email === loan.userEmail) || { fullName: 'Unknown User' };
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>#${loan.id}</td>
+                    <td>${user.fullName}</td>
+                    <td>Ksh ${loan.amount.toLocaleString()}</td>
+                    <td>${loan.purpose}</td>
+                    <td>${loan.date}</td>
+                    <td><span class="status status-${loan.status}">${loan.status.charAt(0).toUpperCase() + loan.status.slice(1)}</span></td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="viewLoanDetails(${loan.id})">View</button>
+                        ${loan.status === 'pending' ? 
+                            `<button class="btn btn-success btn-sm" onclick="approveLoan(${loan.id})">Approve</button>
+                             <button class="btn btn-danger btn-sm" onclick="rejectLoan(${loan.id})">Reject</button>` : 
+                            ''}
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Filter users based on search
+        function filterUsers() {
+            const searchTerm = document.getElementById('user-search').value.toLowerCase();
+            
+            const tableBody = document.getElementById('users-table');
+            
+            const filteredUsers = users.filter(user => {
+                return user.fullName.toLowerCase().includes(searchTerm) || 
+                       user.email.toLowerCase().includes(searchTerm) ||
+                       user.phone.includes(searchTerm);
+            });
+            
+            if (filteredUsers.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <i>🔍</i>
+                            <p>No users match your search criteria</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            // Populate table with filtered users
+            tableBody.innerHTML = '';
+            
+            filteredUsers.forEach(user => {
+                const userLoansCount = loans.filter(loan => loan.userEmail === user.email).length;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${user.fullName}</td>
+                    <td>${user.email}</td>
+                    <td>${user.phone}</td>
+                    <td>${user.registrationDate || 'Unknown'}</td>
+                    <td>${userLoansCount}</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="viewUserDetails('${user.email}')">View</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // View user details (placeholder function)
+        function viewUserDetails(email) {
+            showNotification(`Viewing details for user: ${email}`, 'success');
+            // In a real app, this would open a modal with user details
+        }
+
+        // View payment details (placeholder function)
+        function viewPaymentDetails(loanId) {
+            showNotification(`Viewing payment details for loan: ${loanId}`, 'success');
+            // In a real app, this would open a modal with payment details
+        }
+
+        // Initialize the dashboard when the page loads
+        window.addEventListener('DOMContentLoaded', checkAdminLogin);
+    </script>
+</body>
+</html>
